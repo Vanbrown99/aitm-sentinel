@@ -77,7 +77,7 @@ def create_app() -> FastAPI:
 
     app = FastAPI(
         title="AiTM Sentinel API",
-        version="0.8.0",
+        version="0.10.0",
         lifespan=lifespan,
         description=(
             "Explainable AiTM-suspicion detection platform. Risk scores are indicators of suspicion, "

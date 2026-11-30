@@ -1,0 +1,37 @@
+# AiTM Sentinel – single-container deployment for a local lab or demo.
+#
+#   1. python scripts/init_env.py            (creates .env with a generated SECRET_KEY)
+#   2. docker compose up --build -d
+#   3. docker compose exec -it sentinel python scripts/create_admin.py --username admin --email admin@example.com
+#   4. open http://127.0.0.1:8000/app/
+#
+# Only SECRET_KEY is read from .env (Compose uses it for ${...} substitution).
+# The port is published on the loopback interface only. Put a TLS-terminating reverse proxy in front before
+# exposing it to any other machine.
+services:
+  sentinel:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: aitm-sentinel:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8000}:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Run scripts/init_env.py first, or export SECRET_KEY (32+ characters)}
+      CORS_ORIGINS: http://127.0.0.1:${HOST_PORT:-8000},http://localhost:${HOST_PORT:-8000}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      LAB_ENABLED: ${LAB_ENABLED:-true}
+      MAX_PCAP_MB: ${MAX_PCAP_MB:-20}
+    volumes:
+      - sentinel-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  sentinel-data:

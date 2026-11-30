@@ -69,4 +69,10 @@ Status legend: [x] done and verified, [ ] not started.
 - [ ] Student confirmation to proceed to Phase 10
 
 ## Phase 10 – Deployment and documentation
-- [ ] Docker, guides, academic report, UML, defense slides
+- [x] Docker image + Compose (non-root, read-only FS, caps dropped, loopback port); built and exercised: migration, health, login, ML training, lab run, 3 report types, PCAP upload
+- [x] Documentation: README, QUICKSTART, INSTALLATION, USER_MANUAL, ARCHITECTURE (7 Mermaid diagrams, all render), API, DATABASE, SECURITY, TESTING, TROUBLESHOOTING, DEMO_SCENARIO, CHANGELOG
+- [x] Academic draft chapters 1–7, REFERENCES, DEFENSE outline (docs/academic/)
+- [x] Doc-drift tests: every API path documented, relative links resolve
+- [ ] Student TODO: literature review (REFERENCES.md lists missing topics), verify every reference, rewrite chapters in own voice, build slides
+- [ ] Not verified: Docker on Linux hosts other than this Windows machine, TLS reverse proxy setup, extension in real Chrome, live capture, real data
+- [ ] Student sign-off on the final project
