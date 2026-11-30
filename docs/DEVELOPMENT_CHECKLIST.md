@@ -26,8 +26,11 @@ Status legend: [x] done and verified, [ ] not started.
 - [ ] Student confirmation to proceed to Phase 4
 
 ## Phase 4 – Detection engine
-- [ ] Feature extraction, domain analysis, DNS/TLS analysis
-- [ ] Configurable risk scoring and explanations
+- [x] Feature extraction, domain analysis, DNS/TLS analysis
+- [x] Configurable risk scoring and explanations
+- [x] POST /api/detection/analyze, GET /api/detection/config, automatic analysis on ingestion, alert creation (176 tests passing)
+- [ ] Weights/thresholds are illustrative; calibrate in Phase 9
+- [ ] Student confirmation to proceed to Phase 5
 
 ## Phase 5 – Machine learning
 - [ ] Labelled synthetic dataset (clearly marked) and splits

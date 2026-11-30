@@ -1,9 +1,10 @@
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.common import AlertStatus, InvestigationStatus, RiskLevel, StrictModel
+from app.schemas.events import BrowserEventOut, NetworkEventOut
 
 
 class DetectionOut(BaseModel):
@@ -35,6 +36,32 @@ class AlertOut(BaseModel):
 
 class AlertUpdate(StrictModel):
     status: AlertStatus
+
+
+class AnalyzeRequest(StrictModel):
+    event_type: Literal["browser", "network"]
+    event_id: int = Field(ge=1)
+
+
+class AnalyzeResponse(BaseModel):
+    detection: DetectionOut
+    alert_id: int | None = None
+    alert_deduplicated: bool = False
+
+
+DetectionStatus = Literal["completed", "failed", "skipped"]
+
+
+class BrowserIngestResponse(BrowserEventOut):
+    detection_status: DetectionStatus = "skipped"
+    detection: DetectionOut | None = None
+    alert_id: int | None = None
+
+
+class NetworkIngestResponse(NetworkEventOut):
+    detection_status: DetectionStatus = "skipped"
+    detection: DetectionOut | None = None
+    alert_id: int | None = None
 
 
 class InvestigationCreate(StrictModel):

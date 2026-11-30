@@ -7,10 +7,10 @@ from app.db.session import get_db
 from app.models import Alert, Detection, Investigation, User
 from app.schemas.common import AlertStatus, Page, RiskLevel
 from app.schemas.detection import (
-    AlertOut, AlertUpdate, DetectionOut, InvestigationCreate, InvestigationOut, InvestigationUpdate,
-    Overview, Statistics,
+    AlertOut, AlertUpdate, AnalyzeRequest, AnalyzeResponse, DetectionOut, InvestigationCreate,
+    InvestigationOut, InvestigationUpdate, Overview, Statistics,
 )
-from app.services import dashboard_service
+from app.services import dashboard_service, detection_service
 
 dashboard_router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 detection_router = APIRouter(prefix="/api/detection", tags=["Detection"])
@@ -43,6 +43,26 @@ def list_detections(
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     items = db.scalars(query.order_by(Detection.created_at.desc(), Detection.id.desc()).limit(limit).offset(offset)).all()
     return Page(items=items, total=total, limit=limit, offset=offset)
+
+
+@detection_router.get("/config")
+def detection_config(_: User = Depends(any_user)):
+    """The active weights, thresholds and brand lists. Shown for transparency; they are NOT validated constants."""
+    return detection_service.get_detection_config().to_dict()
+
+
+@detection_router.post("/analyze", response_model=AnalyzeResponse)
+def analyze(payload: AnalyzeRequest, db: Session = Depends(get_db), _: User = Depends(analyst_or_admin)):
+    """(Re-)analyse a stored event, correlating matching browser and network events from the same time window."""
+    try:
+        result = detection_service.analyze_event(db, payload.event_type, payload.event_id)
+    except detection_service.EventNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found") from None
+    return AnalyzeResponse(
+        detection=DetectionOut.model_validate(result.detection),
+        alert_id=result.alert.id if result.alert else None,
+        alert_deduplicated=result.alert_deduplicated,
+    )
 
 
 @detection_router.get("/{detection_id}", response_model=DetectionOut)

@@ -92,7 +92,7 @@ class TestEventListing:
 class TestDashboardAlertsInvestigations:
     def _seed(self, client, make_headers, db_session):
         analyst = make_headers("analyst")
-        event_id = client.post("/api/events/browser", json=BROWSER, headers=analyst).json()["id"]
+        event_id = client.post("/api/events/browser?analyze=false", json=BROWSER, headers=analyst).json()["id"]
         detection = Detection(browser_event_id=event_id, risk_score=80, risk_level="critical", explanation=["demo evidence"])
         db_session.add(detection)
         db_session.commit()
@@ -103,7 +103,7 @@ class TestDashboardAlertsInvestigations:
 
     def test_overview_reflects_database(self, client, make_headers, db_session):
         analyst, _, _ = self._seed(client, make_headers, db_session)
-        client.post("/api/events/network", json=NETWORK, headers=analyst)
+        client.post("/api/events/network?analyze=false", json=NETWORK, headers=analyst)
         data = client.get("/api/dashboard/overview", headers=analyst).json()
         assert data["browser_events"] == 1 and data["network_events"] == 1
         assert data["simulated_events"] == 1

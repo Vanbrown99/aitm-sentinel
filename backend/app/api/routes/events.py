@@ -1,3 +1,4 @@
+import logging
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -8,24 +9,55 @@ from app.api.deps import analyst_or_admin, any_user
 from app.db.session import get_db
 from app.models import BrowserEvent, NetworkEvent, User
 from app.schemas.common import Page
+from app.schemas.detection import BrowserIngestResponse, DetectionOut, NetworkIngestResponse
 from app.schemas.events import (
     BrowserEventIn, BrowserEventOut, EventSummary, NetworkEventIn, NetworkEventOut,
 )
-from app.services import event_service
+from app.services import detection_service, event_service
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/events", tags=["Monitoring"])
 
 
-@router.post("/browser", response_model=BrowserEventOut, status_code=status.HTTP_201_CREATED)
-def ingest_browser(payload: BrowserEventIn, db: Session = Depends(get_db), user: User = Depends(analyst_or_admin)):
-    """Receive safe browser telemetry (origins and redirect hops only)."""
-    return event_service.ingest_browser_event(db, payload, reporter_id=user.id)
+def _run_detection(db: Session, event_type: str, event_id: int) -> dict:
+    """Detection must never cost us the event: on failure the event stays stored and the failure is reported."""
+    try:
+        result = detection_service.analyze_event(db, event_type, event_id)
+    except Exception:
+        db.rollback()
+        logger.exception("Detection failed for %s event %s", event_type, event_id)
+        return {"detection_status": "failed"}
+    return {
+        "detection_status": "completed",
+        "detection": DetectionOut.model_validate(result.detection),
+        "alert_id": result.alert.id if result.alert else None,
+    }
 
 
-@router.post("/network", response_model=NetworkEventOut, status_code=status.HTTP_201_CREATED)
-def ingest_network(payload: NetworkEventIn, db: Session = Depends(get_db), _: User = Depends(analyst_or_admin)):
-    """Receive network connection metadata (from PCAP analysis, an authorised sensor or the lab)."""
-    return event_service.ingest_network_event(db, payload)
+@router.post("/browser", response_model=BrowserIngestResponse, status_code=status.HTTP_201_CREATED)
+def ingest_browser(
+    payload: BrowserEventIn,
+    analyze: bool = Query(default=True, description="Run the detection engine immediately"),
+    db: Session = Depends(get_db),
+    user: User = Depends(analyst_or_admin),
+):
+    """Receive safe browser telemetry (origins and redirect hops only) and return the verdict."""
+    event = event_service.ingest_browser_event(db, payload, reporter_id=user.id)
+    base = BrowserEventOut.model_validate(event).model_dump()
+    return BrowserIngestResponse(**base, **(_run_detection(db, "browser", event.id) if analyze else {}))
+
+
+@router.post("/network", response_model=NetworkIngestResponse, status_code=status.HTTP_201_CREATED)
+def ingest_network(
+    payload: NetworkEventIn,
+    analyze: bool = Query(default=True, description="Run the detection engine immediately"),
+    db: Session = Depends(get_db),
+    _: User = Depends(analyst_or_admin),
+):
+    """Receive network connection metadata (from PCAP analysis, an authorised sensor or the lab) and return the verdict."""
+    event = event_service.ingest_network_event(db, payload)
+    base = NetworkEventOut.model_validate(event).model_dump()
+    return NetworkIngestResponse(**base, **(_run_detection(db, "network", event.id) if analyze else {}))
 
 
 @router.get("", response_model=Page[EventSummary])
