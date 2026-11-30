@@ -11,6 +11,7 @@ from app.schemas.detection import (
     InvestigationOut, InvestigationUpdate, Overview, Statistics,
 )
 from app.services import dashboard_service, detection_service
+from app.services.realtime import hub
 
 dashboard_router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 detection_router = APIRouter(prefix="/api/detection", tags=["Detection"])
@@ -108,6 +109,7 @@ def update_alert(alert_id: int, payload: AlertUpdate, db: Session = Depends(get_
     alert.status = payload.status
     db.commit()
     db.refresh(alert)
+    hub.publish("alert_updated", {"id": alert.id, "status": alert.status, "severity": alert.severity})
     return alert
 
 

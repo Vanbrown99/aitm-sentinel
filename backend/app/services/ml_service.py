@@ -8,6 +8,7 @@ from app.ml import predictor, registry
 from app.ml.features import FEATURE_NAMES
 from app.ml.pipeline import DETECTORS, DISCLAIMER, run_training
 from app.models import ModelPerformance
+from app.services.realtime import hub
 
 logger = logging.getLogger(__name__)
 _train_lock = threading.Lock()
@@ -49,6 +50,7 @@ def train(db: Session, seed: int, samples_per_family: int) -> dict:
         registry.set_active(models_dir, report["version"])
         predictor.clear_cache()
         logger.info("Trained and activated model %s", report["version"])
+        hub.publish("model_trained", {"version": report["version"]})
         return report
     finally:
         _train_lock.release()

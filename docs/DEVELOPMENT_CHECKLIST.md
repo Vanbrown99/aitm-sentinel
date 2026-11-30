@@ -53,7 +53,11 @@ Status legend: [x] done and verified, [ ] not started.
 - [ ] Student confirmation to proceed to Phase 8
 
 ## Phase 8 – Frontend dashboard
-- [ ] 13 pages wired to real backend data, charts, WebSocket
+- [x] 13 pages (login + 12) wired to real backend data, charts (Chart.js 4.6.2 from jsDelivr, SRI-pinned), live WebSocket, SVG relationship graph
+- [x] Backend completed for the dashboard: /ws/live, /api/threats*, /api/lab/*, /api/reports*, /api/system/settings, static hosting at /app/ with strict CSP
+- [x] 318 backend + 50 frontend + 49 extension tests passing; verified in a real browser (login, CSP/SRI, charts, WebSocket push, all pages, graph)
+- [ ] Not verified: desktop-width layout visually (embedded browser window was narrow), keyboard/screen-reader pass, other browsers
+- [ ] Student confirmation to proceed to Phase 9
 
 ## Phase 9 – Integration and testing
 - [ ] Integration tests, simulations, experimental comparison

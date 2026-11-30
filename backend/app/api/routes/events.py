@@ -80,7 +80,8 @@ def list_events(
         total += db.scalar(select(func.count()).select_from(query.subquery())) or 0
         for e in db.scalars(query.order_by(BrowserEvent.timestamp.desc(), BrowserEvent.id.desc()).limit(window)):
             summaries.append(EventSummary(id=e.id, event_type="browser", timestamp=e.timestamp,
-                                          summary=e.page_origin, is_simulated=e.is_simulated))
+                                          summary=e.page_origin, is_simulated=e.is_simulated,
+                                          user_reported=e.user_reported))
     if event_type in ("all", "network"):
         query = select(NetworkEvent)
         if simulated is not None:

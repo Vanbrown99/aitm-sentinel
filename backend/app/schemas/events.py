@@ -147,3 +147,4 @@ class EventSummary(BaseModel):
     timestamp: datetime
     summary: str
     is_simulated: bool
+    user_reported: bool = False

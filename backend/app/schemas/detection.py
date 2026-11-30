@@ -13,6 +13,8 @@ class DetectionOut(BaseModel):
     id: int
     event_type: str
     event_id: int
+    subject: str
+    is_simulated: bool
     risk_score: int
     risk_level: RiskLevel
     model_prediction: float | None
@@ -26,6 +28,8 @@ class AlertOut(BaseModel):
 
     id: int
     detection_id: int
+    subject: str
+    is_simulated: bool
     title: str
     description: str
     severity: RiskLevel

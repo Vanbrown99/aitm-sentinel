@@ -25,6 +25,7 @@ from app.detection.types import (
     LEVEL_ORDER, BrowserObservation, DetectionReport, NetworkObservation, RedirectHop,
 )
 from app.ml.predictor import get_predictor
+from app.services.realtime import hub
 from app.models import Alert, BrowserEvent, Detection, Domain, NetworkEvent
 
 logger = logging.getLogger(__name__)
@@ -236,4 +237,10 @@ def analyze_event(db: Session, event_type: str, event_id: int, config: Detection
     if alert is not None:
         db.refresh(alert)
     logger.info("Detection %s created: level=%s score=%s", detection.id, report.risk_level, report.risk_score)
+    hub.publish("detection", {
+        "id": detection.id, "event_type": event_type, "event_id": event.id, "subject": detection.subject,
+        "is_simulated": simulated, "risk_score": detection.risk_score, "risk_level": detection.risk_level,
+        "model_prediction": detection.model_prediction, "alert_id": alert.id if alert else None,
+        "alert_new": bool(alert) and not deduplicated,
+    })
     return AnalysisResult(detection, alert, deduplicated, report)

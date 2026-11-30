@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     detection_config_path: str = ""
     ml_models_dir: str = ""
     max_pcap_mb: int = 20
+    lab_enabled: bool = True
+    reports_dir: str = ""
     network_capture_interfaces: str = ""
 
     @field_validator("secret_key")
@@ -54,6 +56,10 @@ class Settings(BaseSettings):
     @property
     def ml_models_path(self) -> Path:
         return Path(self.ml_models_dir) if self.ml_models_dir else PROJECT_ROOT / "ml" / "models"
+
+    @property
+    def reports_path(self) -> Path:
+        return Path(self.reports_dir) if self.reports_dir else PROJECT_ROOT / "reports_output"
 
     @property
     def is_production(self) -> bool:

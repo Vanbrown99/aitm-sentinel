@@ -54,6 +54,18 @@ class Detection(Base):
     def event_id(self) -> int:
         return self.browser_event_id if self.browser_event_id is not None else self.network_event_id
 
+    @property
+    def subject(self) -> str:
+        """Origin (browser events) or destination (network events) this detection is about."""
+        if self.browser_event is not None:
+            return self.browser_event.page_origin
+        return self.network_event.destination if self.network_event is not None else ""
+
+    @property
+    def is_simulated(self) -> bool:
+        event = self.browser_event if self.browser_event is not None else self.network_event
+        return bool(event.is_simulated) if event is not None else False
+
 
 class Alert(Base):
     __tablename__ = "alerts"
@@ -75,6 +87,14 @@ class Alert(Base):
     investigations: Mapped[list["Investigation"]] = relationship(
         back_populates="alert", cascade="all, delete-orphan"
     )
+
+    @property
+    def subject(self) -> str:
+        return self.detection.subject
+
+    @property
+    def is_simulated(self) -> bool:
+        return self.detection.is_simulated
 
 
 class Investigation(Base):
