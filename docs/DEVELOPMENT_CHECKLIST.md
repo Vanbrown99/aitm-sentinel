@@ -40,7 +40,10 @@ Status legend: [x] done and verified, [ ] not started.
 - [ ] Student confirmation to proceed to Phase 6
 
 ## Phase 6 – Browser extension
-- [ ] Manifest V3, navigation/redirect monitoring, warnings, backend link
+- [x] Manifest V3 (minimal permissions, enforced by tests), navigation/redirect monitoring, warnings (badge / notification / confirm-to-continue page), backend link, report button
+- [x] 49 Node tests + 3 Python contract tests + live end-to-end run (real extension modules -> real backend)
+- [ ] NOT verified: loading in real Chrome (branded Chrome 158 ignores --load-extension; load manually via chrome://extensions)
+- [ ] Student confirmation to proceed to Phase 7
 
 ## Phase 7 – Network monitoring
 - [ ] Offline PCAP analysis, metadata ingestion, optional Zeek

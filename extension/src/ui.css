@@ -1,0 +1,24 @@
+:root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --text:#e6edf3; --muted:#9da7b3; --line:#30363d; --accent:#2f81f7; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, "Segoe UI", sans-serif; }
+main { padding:14px; }
+h1 { font-size:16px; margin:0 0 8px; }
+h3 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:14px 0 4px; }
+ul { margin:4px 0; padding-left:18px; }
+.origin { font-family:ui-monospace, Consolas, monospace; word-break:break-all; margin:0 0 8px; }
+.muted { color:var(--muted); font-size:12.5px; }
+.pill { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:600; border:1px solid var(--line); }
+.level-low { background:#12391f; color:#7ee2a0; }
+.level-moderate { background:#3b2e0a; color:#f2cc60; }
+.level-high { background:#4a1418; color:#ffa198; }
+.level-critical { background:#5c0c14; color:#ffd1cc; border-color:#f85149; }
+button { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 12px; font:inherit; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+button.danger { background:#da3633; border-color:#da3633; color:#fff; }
+.row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+label { display:block; margin:12px 0 4px; font-weight:600; }
+input[type=text], input[type=password], select, textarea { width:100%; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 9px; font:inherit; }
+#status { margin-top:10px; min-height:1.4em; }
+.warn { border:1px solid #f85149; background:#2d1114; border-radius:8px; padding:12px; margin:12px 0; }

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Warning – AiTM Sentinel</title>
+  <link rel="stylesheet" href="ui.css">
+  <style>main { max-width: 680px; margin: 0 auto; padding: 32px 20px; }</style>
+</head>
+<body>
+  <main>
+    <h1>⚠ This page was rated high risk</h1>
+    <p>AiTM Sentinel found signs that this page may be relaying a real sign-in page to steal your session
+      (an “Adversary-in-the-Middle” phishing site). This is a <strong>warning, not proof</strong>.</p>
+    <div id="details" class="warn" aria-live="polite">Loading…</div>
+    <div class="row">
+      <button id="leave" class="primary" type="button">Leave this page</button>
+      <button id="continue" type="button">Continue anyway…</button>
+    </div>
+    <p id="status" class="muted" role="status"></p>
+  </main>
+  <script type="module" src="warning.js"></script>
+</body>
+</html>

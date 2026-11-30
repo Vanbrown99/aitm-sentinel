@@ -1,0 +1,8 @@
+{
+  "page_origin": "https://login.rnicrosoft-secure.example",
+  "redirect_chain": [
+    { "origin": "https://redir.example.net", "kind": "http" },
+    { "origin": "https://stage.third.example", "kind": "javascript" }
+  ],
+  "user_reported": false
+}
