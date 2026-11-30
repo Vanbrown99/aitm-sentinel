@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://127.0.0.1:8000,http://localhost:8000"
     rate_limit_enabled: bool = True
     detection_config_path: str = ""
+    ml_models_dir: str = ""
 
     @field_validator("secret_key")
     @classmethod
@@ -47,6 +48,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def ml_models_path(self) -> Path:
+        return Path(self.ml_models_dir) if self.ml_models_dir else PROJECT_ROOT / "ml" / "models"
 
     @property
     def is_production(self) -> bool:

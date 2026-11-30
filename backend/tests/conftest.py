@@ -17,6 +17,43 @@ from app.services.auth_service import create_user  # noqa: E402
 PASSWORD = "correct-horse-battery"
 
 
+@pytest.fixture(autouse=True)
+def isolated_models_dir(tmp_path, monkeypatch):
+    """Every test gets an empty model directory, so no trained model leaks between tests or from the real one."""
+    from app.core.config import get_settings
+    from app.ml import predictor
+
+    monkeypatch.setattr(get_settings(), "ml_models_dir", str(tmp_path / "models"))
+    predictor.clear_cache()
+    yield
+    predictor.clear_cache()
+
+
+@pytest.fixture(scope="session")
+def trained_models_source(tmp_path_factory):
+    """Train ONE small synthetic model per test session (a few seconds) and share it read-only."""
+    from app.ml.pipeline import run_training
+
+    root = tmp_path_factory.mktemp("trained_models")
+    report = run_training(root, seed=7, samples_per_family=50)
+    return root, report
+
+
+@pytest.fixture()
+def active_model(trained_models_source, tmp_path):
+    """Copy the pre-trained model into this test's model directory and activate it."""
+    import shutil
+
+    from app.core.config import get_settings
+    from app.ml import registry
+
+    source, report = trained_models_source
+    target = get_settings().ml_models_path
+    shutil.copytree(source / report["version"], target / report["version"])
+    registry.set_active(target, report["version"])
+    return report
+
+
 @pytest.fixture()
 def db_session():
     engine = make_engine("sqlite://")

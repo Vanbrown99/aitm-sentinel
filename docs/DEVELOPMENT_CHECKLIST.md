@@ -33,8 +33,11 @@ Status legend: [x] done and verified, [ ] not started.
 - [ ] Student confirmation to proceed to Phase 5
 
 ## Phase 5 – Machine learning
-- [ ] Labelled synthetic dataset (clearly marked) and splits
-- [ ] Random Forest and Isolation Forest, evaluation, serialization
+- [x] Labelled synthetic dataset (clearly marked) and splits (train/validation/test_seen + held-out test_unseen families)
+- [x] Random Forest and Isolation Forest, evaluation (rule vs RF vs IF vs combined), serialization with versioning and SHA-256 check
+- [x] /api/ml/status, train, predict, evaluation, activate; ML score stored in Detection.model_prediction (separate from rule score); 211 tests passing
+- [ ] Rule weights are uncalibrated: default threshold (50) has very low recall on synthetic data -> calibrate in Phase 9
+- [ ] Student confirmation to proceed to Phase 6
 
 ## Phase 6 – Browser extension
 - [ ] Manifest V3, navigation/redirect monitoring, warnings, backend link

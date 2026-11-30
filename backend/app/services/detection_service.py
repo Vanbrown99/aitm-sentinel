@@ -24,6 +24,7 @@ from app.detection.domain_analysis import is_ip
 from app.detection.types import (
     LEVEL_ORDER, BrowserObservation, DetectionReport, NetworkObservation, RedirectHop,
 )
+from app.ml.predictor import get_predictor
 from app.models import Alert, BrowserEvent, Detection, Domain, NetworkEvent
 
 logger = logging.getLogger(__name__)
@@ -144,9 +145,19 @@ def _upsert_alert(db: Session, detection: Detection, report: DetectionReport, ho
     return alert, False
 
 
-def analyze_event(db: Session, event_type: str, event_id: int, config: DetectionConfig | None = None) -> AnalysisResult:
-    config = config or get_detection_config()
+@dataclass
+class Evidence:
+    event: BrowserEvent | NetworkEvent
+    event_type: str
+    browser_events: list[BrowserEvent]
+    network_events: list[NetworkEvent]
+    simulated: bool
+    baseline: float | None
+    report: DetectionReport
 
+
+def gather_evidence(db: Session, event_type: str, event_id: int, config: DetectionConfig) -> Evidence:
+    """Load the event, correlate matching events, and run the rule engine."""
     if event_type == "browser":
         event = db.get(BrowserEvent, event_id)
         if event is None:
@@ -154,7 +165,6 @@ def analyze_event(db: Session, event_type: str, event_id: int, config: Detection
         host = urlsplit(event.page_origin).hostname or ""
         network_events = _correlated_networks(db, host, event.is_simulated, event.timestamp, config)
         browser_events = [event]
-        simulated, when = event.is_simulated, event.timestamp
         baseline_target = network_events[0] if network_events else None
     elif event_type == "network":
         event = db.get(NetworkEvent, event_id)
@@ -162,31 +172,54 @@ def analyze_event(db: Session, event_type: str, event_id: int, config: Detection
             raise EventNotFoundError
         network_events = [event]
         browser_events = _correlated_browsers(db, _network_hosts(event), event.is_simulated, event.timestamp, config)
-        simulated, when = event.is_simulated, event.timestamp
         baseline_target = event
     else:
         raise ValueError("event_type must be 'browser' or 'network'")
 
     baseline = None
     if baseline_target is not None:
-        baseline = _baseline_latency(db, baseline_target.destination, simulated, baseline_target.id, when, config)
-
+        baseline = _baseline_latency(db, baseline_target.destination, event.is_simulated, baseline_target.id,
+                                     event.timestamp, config)
     report = engine.analyze(
         [_browser_obs(e) for e in browser_events], [_network_obs(e) for e in network_events], config, baseline
     )
+    return Evidence(event, event_type, browser_events, network_events, event.is_simulated, baseline, report)
+
+
+def ml_scores(evidence: Evidence) -> dict | None:
+    """ML view of the same evidence, or None when no model is active. Never raises: ML is advisory."""
+    try:
+        predictor = get_predictor()
+        if predictor is None:
+            return None
+        return predictor.predict(evidence.report.features, bool(evidence.browser_events),
+                                 bool(evidence.network_events), evidence.report.risk_score)
+    except Exception:
+        logger.exception("ML prediction failed; continuing with rule-based result only")
+        return None
+
+
+def analyze_event(db: Session, event_type: str, event_id: int, config: DetectionConfig | None = None) -> AnalysisResult:
+    config = config or get_detection_config()
+    evidence = gather_evidence(db, event_type, event_id, config)
+    event, report, simulated = evidence.event, evidence.report, evidence.simulated
+    browser_events, network_events = evidence.browser_events, evidence.network_events
+
     explanation = report.to_explanation()
     explanation["correlated_events"] = {
         "browser": [e.id for e in browser_events], "network": [e.id for e in network_events],
     }
-    explanation["baseline_latency_ms"] = baseline
+    explanation["baseline_latency_ms"] = evidence.baseline
     explanation["is_simulated"] = simulated
+    ml = ml_scores(evidence)
+    explanation["ml"] = ml if ml else {"status": "no_active_model"}
 
     detection = Detection(
         browser_event_id=event.id if event_type == "browser" else None,
         network_event_id=event.id if event_type == "network" else None,
         risk_score=report.risk_score,
         risk_level=report.risk_level,
-        model_prediction=None,  # filled by the ML engine in Phase 5; never mixed into the rule score
+        model_prediction=ml["rf_probability"] if ml else None,  # separate from risk_score on purpose
         confidence=report.confidence,
         explanation=explanation,
     )
