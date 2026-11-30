@@ -18,10 +18,12 @@ Status legend: [x] done and verified, [ ] not started.
 - [ ] Student confirmation to proceed to Phase 3
 
 ## Phase 3 – Backend
-- [ ] FastAPI app and configuration (.env.example)
-- [ ] SQLAlchemy models and Alembic migration
-- [ ] Authentication (Argon2, JWT) and role-based authorization
-- [ ] REST endpoints and tests
+- [x] FastAPI app and configuration (.env.example)
+- [x] SQLAlchemy models and Alembic migration
+- [x] Authentication (Argon2, JWT) and role-based authorization
+- [x] REST endpoints (auth, dashboard, events, detection results, alerts, investigations) and tests (91 passing)
+- [ ] Deferred to later phases: POST /api/detection/analyze (4), /api/ml/* (5), /api/threats/* (4/7), /api/lab/* (9), /api/reports/* (10), WebSocket (8)
+- [ ] Student confirmation to proceed to Phase 4
 
 ## Phase 4 – Detection engine
 - [ ] Feature extraction, domain analysis, DNS/TLS analysis

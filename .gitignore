@@ -10,3 +10,4 @@ reports_output/
 node_modules/
 .idea/
 .vscode/
+*.log
