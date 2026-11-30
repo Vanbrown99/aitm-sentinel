@@ -46,7 +46,11 @@ Status legend: [x] done and verified, [ ] not started.
 - [ ] Student confirmation to proceed to Phase 7
 
 ## Phase 7 – Network monitoring
-- [ ] Offline PCAP analysis, metadata ingestion, optional Zeek
+- [x] Offline PCAP analysis (Scapy + cryptography): DNS, TLS handshake, certificate, timing metadata only; 8 synthetic lab PCAPs
+- [x] POST /api/network/pcap (analyst/admin, size/magic checks), GET /api/network/overview, detection integration; 278 tests passing
+- [x] Optional Zeek ssl.log/dns.log import; gated live-capture module (safeguards unit-tested)
+- [ ] NOT verified: live capture itself (needs Npcap + admin + an authorised interface; deliberately not run)
+- [ ] Student confirmation to proceed to Phase 8
 
 ## Phase 8 – Frontend dashboard
 - [ ] 13 pages wired to real backend data, charts, WebSocket

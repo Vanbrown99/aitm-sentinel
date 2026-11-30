@@ -19,3 +19,4 @@ psutil
 reportlab
 pytest
 httpx
+cryptography

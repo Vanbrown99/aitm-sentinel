@@ -30,6 +30,16 @@ def isolated_models_dir(tmp_path, monkeypatch):
 
 
 @pytest.fixture(scope="session")
+def lab_pcaps(tmp_path_factory):
+    """The synthetic lab captures, generated once per test session into a temp folder."""
+    from app.lab.pcap_factory import write_all
+
+    folder = tmp_path_factory.mktemp("lab_pcaps")
+    write_all(folder)
+    return folder
+
+
+@pytest.fixture(scope="session")
 def trained_models_source(tmp_path_factory):
     """Train ONE small synthetic model per test session (a few seconds) and share it read-only."""
     from app.ml.pipeline import run_training

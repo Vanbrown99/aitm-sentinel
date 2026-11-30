@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     detection_config_path: str = ""
     ml_models_dir: str = ""
+    max_pcap_mb: int = 20
+    network_capture_interfaces: str = ""
 
     @field_validator("secret_key")
     @classmethod

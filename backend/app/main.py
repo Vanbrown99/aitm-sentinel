@@ -7,7 +7,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.api.routes import auth, events, ml, monitoring
+from app.api.routes import auth, events, ml, monitoring, network
 from app.core.config import get_settings
 from app.core.limiter import limiter
 from app.core.logging import configure_logging
@@ -73,6 +73,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(events.router)
     app.include_router(ml.router)
+    app.include_router(network.router)
     app.include_router(monitoring.dashboard_router)
     app.include_router(monitoring.detection_router)
     app.include_router(monitoring.alerts_router)
