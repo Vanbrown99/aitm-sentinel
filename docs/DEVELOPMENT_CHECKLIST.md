@@ -1,0 +1,47 @@
+# AiTM Sentinel – Development Checklist
+
+Status legend: [x] done and verified, [ ] not started.
+
+## Phase 1 – Requirements and planning
+- [x] Problem and research gap defined
+- [x] Objectives, scope, architecture and stack defined
+- [x] Directory skeleton created
+- [x] Roadmap and risks documented
+- [x] Student confirmation to proceed to Phase 2
+
+## Phase 2 – Environment setup
+- [x] Python 3.12+ installed and verified (3.14.3 via `py -3.14`)
+- [x] Virtual environment created (.venv)
+- [x] Git initialised (.gitignore, first commit)
+- [x] Dependencies pinned in backend/requirements.txt
+- [x] SQLite database connection verified (scripts/verify_env.py)
+- [ ] Student confirmation to proceed to Phase 3
+
+## Phase 3 – Backend
+- [ ] FastAPI app and configuration (.env.example)
+- [ ] SQLAlchemy models and Alembic migration
+- [ ] Authentication (Argon2, JWT) and role-based authorization
+- [ ] REST endpoints and tests
+
+## Phase 4 – Detection engine
+- [ ] Feature extraction, domain analysis, DNS/TLS analysis
+- [ ] Configurable risk scoring and explanations
+
+## Phase 5 – Machine learning
+- [ ] Labelled synthetic dataset (clearly marked) and splits
+- [ ] Random Forest and Isolation Forest, evaluation, serialization
+
+## Phase 6 – Browser extension
+- [ ] Manifest V3, navigation/redirect monitoring, warnings, backend link
+
+## Phase 7 – Network monitoring
+- [ ] Offline PCAP analysis, metadata ingestion, optional Zeek
+
+## Phase 8 – Frontend dashboard
+- [ ] 13 pages wired to real backend data, charts, WebSocket
+
+## Phase 9 – Integration and testing
+- [ ] Integration tests, simulations, experimental comparison
+
+## Phase 10 – Deployment and documentation
+- [ ] Docker, guides, academic report, UML, defense slides

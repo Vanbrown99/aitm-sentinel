@@ -1,0 +1,21 @@
+# Direct dependencies (unpinned). Exact tested versions are in requirements.txt.
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+sqlalchemy
+alembic
+argon2-cffi
+pyjwt
+email-validator
+slowapi
+python-multipart
+scapy
+scikit-learn
+pandas
+numpy
+joblib
+psutil
+reportlab
+pytest
+httpx
