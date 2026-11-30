@@ -20,3 +20,4 @@ reportlab
 pytest
 httpx
 cryptography
+matplotlib

@@ -60,7 +60,13 @@ Status legend: [x] done and verified, [ ] not started.
 - [ ] Student confirmation to proceed to Phase 9
 
 ## Phase 9 – Integration and testing
-- [ ] Integration tests, simulations, experimental comparison
+- [x] End-to-end workflow test (register -> telemetry -> PCAP -> ML -> WebSocket -> alert -> investigation -> graph -> reports -> access control)
+- [x] Repeatable experiment: 10 seeds x 300 samples/family, 4 held-out families, 7 detectors, 95% CIs, paired differences, cost and latency (docs/results/)
+- [x] Rule-weight calibration (train split only) exported as an optional config; shipped defaults unchanged
+- [x] 346 backend + 50 frontend + 49 extension tests passing
+- [ ] All results are SYNTHETIC; calibrated weights did not close the unseen-family gap; calibrated threshold (8 points) must not be deployed
+- [ ] Not verified: real-world data, extension in real Chrome, live capture
+- [ ] Student confirmation to proceed to Phase 10
 
 ## Phase 10 – Deployment and documentation
 - [ ] Docker, guides, academic report, UML, defense slides

@@ -13,6 +13,7 @@ from __future__ import annotations
 import platform
 import random
 import sys
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -36,13 +37,15 @@ DISCLAIMER = (
 )
 
 
-def _featurize(samples: list[synthetic.SyntheticSample], config: DetectionConfig) -> tuple[np.ndarray, np.ndarray]:
-    rows, rule_scores = [], []
+def _featurize(samples: list[synthetic.SyntheticSample], config: DetectionConfig) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Feature matrix, rule-engine points, and the six per-indicator strengths (0..1) used for weight calibration."""
+    rows, rule_scores, strengths = [], [], []
     for s in samples:
         report = engine.analyze(s.browsers, s.networks, config, s.baseline_ms)
         rows.append(to_vector(report.features, bool(s.browsers), bool(s.networks)))
         rule_scores.append(report.risk_score)
-    return np.asarray(rows, dtype=float), np.asarray(rule_scores, dtype=float)
+        strengths.append([e.strength for e in report.evidence])  # evidence follows INDICATORS order
+    return np.asarray(rows, dtype=float), np.asarray(rule_scores, dtype=float), np.asarray(strengths, dtype=float)
 
 
 def _split_indices(samples: list[synthetic.SyntheticSample], seed: int) -> dict[str, list[int]]:
@@ -68,30 +71,61 @@ def _detector_scores(rule: np.ndarray, rf_prob: np.ndarray, anomaly: np.ndarray)
             "isolation_forest": anomaly, "combined": combined}
 
 
-def run_training(models_dir: Path, seed: int = 42, samples_per_family: int = 300) -> dict:
-    config = DetectionConfig()
+@dataclass
+class Prepared:
+    """Everything derived from the synthetic scenarios for one seed. Shared by training and the experiment."""
+    seen: list
+    unseen: list
+    x_seen: np.ndarray
+    x_unseen: np.ndarray
+    rule_seen: np.ndarray
+    rule_unseen: np.ndarray
+    strengths_seen: np.ndarray
+    strengths_unseen: np.ndarray
+    y_seen: np.ndarray
+    y_unseen: np.ndarray
+    fam_seen: np.ndarray
+    fam_unseen: np.ndarray
+    idx: dict
 
+
+def prepare(seed: int, samples_per_family: int, config: DetectionConfig | None = None) -> Prepared:
+    """Generate the synthetic scenarios, run the rule engine on them, and split them (deterministic per seed)."""
+    config = config or DetectionConfig()
     seen = synthetic.generate(seed, samples_per_family, synthetic.TRAIN_FAMILIES)
     unseen = synthetic.generate(seed + 10_000, samples_per_family, synthetic.HELD_OUT_FAMILIES)
     synthetic.apply_modality_dropout(seen, seed)
     synthetic.apply_modality_dropout(unseen, seed + 10_000)
+    x_seen, rule_seen, strengths_seen = _featurize(seen, config)
+    x_unseen, rule_unseen, strengths_unseen = _featurize(unseen, config)
+    return Prepared(
+        seen, unseen, x_seen, x_unseen, rule_seen, rule_unseen, strengths_seen, strengths_unseen,
+        np.asarray([s.label for s in seen]), np.asarray([s.label for s in unseen]),
+        np.asarray([s.family for s in seen]), np.asarray([s.family for s in unseen]),
+        {k: np.asarray(v) for k, v in _split_indices(seen, seed).items()},
+    )
 
-    x_seen, rule_seen = _featurize(seen, config)
-    x_unseen, rule_unseen = _featurize(unseen, config)
-    y_seen = np.asarray([s.label for s in seen])
-    y_unseen = np.asarray([s.label for s in unseen])
-    fam_seen = np.asarray([s.family for s in seen])
-    fam_unseen = np.asarray([s.family for s in unseen])
-    idx = {k: np.asarray(v) for k, v in _split_indices(seen, seed).items()}
 
+def fit_models(x_train: np.ndarray, y_train: np.ndarray, seed: int):
+    """Random Forest on all training rows; Isolation Forest on BENIGN training rows only (plus its score normalisation)."""
     forest = RandomForestClassifier(
         n_estimators=200, min_samples_leaf=2, class_weight="balanced", random_state=seed, n_jobs=1
-    ).fit(x_seen[idx["train"]], y_seen[idx["train"]])
-
-    benign_train = x_seen[idx["train"][y_seen[idx["train"]] == 0]]
+    ).fit(x_train, y_train)
+    benign_train = x_train[y_train == 0]
     isolation = IsolationForest(n_estimators=200, contamination="auto", random_state=seed, n_jobs=1).fit(benign_train)
     raw_benign = -isolation.score_samples(benign_train)
     norm = {"lo": float(np.percentile(raw_benign, 50)), "hi": float(np.percentile(raw_benign, 99))}
+    return forest, isolation, norm
+
+
+def run_training(models_dir: Path, seed: int = 42, samples_per_family: int = 300) -> dict:
+    config = DetectionConfig()
+    data = prepare(seed, samples_per_family, config)
+    seen, unseen = data.seen, data.unseen
+    x_seen, x_unseen, rule_seen, rule_unseen = data.x_seen, data.x_unseen, data.rule_seen, data.rule_unseen
+    y_seen, y_unseen, fam_seen, fam_unseen, idx = data.y_seen, data.y_unseen, data.fam_seen, data.fam_unseen, data.idx
+
+    forest, isolation, norm = fit_models(x_seen[idx["train"]], y_seen[idx["train"]], seed)
 
     def score_split(x: np.ndarray, rule_points: np.ndarray) -> dict[str, np.ndarray]:
         rf_prob = forest.predict_proba(x)[:, list(forest.classes_).index(1)]

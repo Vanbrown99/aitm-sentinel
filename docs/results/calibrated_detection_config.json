@@ -1,0 +1,154 @@
+{
+  "weights": {
+    "domain_similarity": 50,
+    "redirect_chain": 11,
+    "tls_anomaly": 7,
+    "certificate": 11,
+    "connection_behavior": 6,
+    "origin_inconsistency": 15
+  },
+  "level_thresholds": {
+    "moderate": 4,
+    "high": 8,
+    "critical": 54
+  },
+  "alert_min_level": "high",
+  "brands": {
+    "microsoft": {
+      "domains": [
+        "microsoft.com",
+        "microsoftonline.com",
+        "live.com",
+        "office.com",
+        "office365.com",
+        "microsoft365.com",
+        "outlook.com",
+        "sharepoint.com",
+        "msauth.net",
+        "msftauth.net"
+      ],
+      "keywords": [
+        "microsoft",
+        "microsoftonline",
+        "office365",
+        "outlook",
+        "onedrive",
+        "sharepoint"
+      ]
+    },
+    "google": {
+      "domains": [
+        "google.com",
+        "gmail.com",
+        "youtube.com",
+        "gstatic.com",
+        "googleusercontent.com"
+      ],
+      "keywords": [
+        "google",
+        "gmail"
+      ]
+    },
+    "okta": {
+      "domains": [
+        "okta.com",
+        "oktapreview.com"
+      ],
+      "keywords": [
+        "okta"
+      ]
+    },
+    "github": {
+      "domains": [
+        "github.com",
+        "githubusercontent.com"
+      ],
+      "keywords": [
+        "github"
+      ]
+    },
+    "paypal": {
+      "domains": [
+        "paypal.com"
+      ],
+      "keywords": [
+        "paypal"
+      ]
+    },
+    "apple": {
+      "domains": [
+        "apple.com",
+        "icloud.com"
+      ],
+      "keywords": [
+        "apple",
+        "icloud"
+      ]
+    },
+    "amazon": {
+      "domains": [
+        "amazon.com",
+        "amazonaws.com"
+      ],
+      "keywords": [
+        "amazon"
+      ]
+    },
+    "dropbox": {
+      "domains": [
+        "dropbox.com"
+      ],
+      "keywords": [
+        "dropbox"
+      ]
+    },
+    "linkedin": {
+      "domains": [
+        "linkedin.com"
+      ],
+      "keywords": [
+        "linkedin"
+      ]
+    },
+    "docusign": {
+      "domains": [
+        "docusign.com",
+        "docusign.net"
+      ],
+      "keywords": [
+        "docusign"
+      ]
+    }
+  },
+  "domain_strengths": {
+    "homoglyph": 1.0,
+    "brand_in_subdomain": 0.9,
+    "typosquat_1": 0.9,
+    "typosquat_2": 0.75,
+    "idn_mixed_script": 0.8,
+    "brand_keyword": 0.7,
+    "auth_word_bonus": 0.1,
+    "brand_other_tld": 0.4,
+    "idn": 0.2,
+    "suspicious_structure": 0.15
+  },
+  "allowlisted_domains": [],
+  "benign_infrastructure_discount": 0.5,
+  "expected_auth_hosts": [],
+  "suspicious_tls_fingerprints": [],
+  "redirect_hops_warn": 3,
+  "redirect_hops_high": 5,
+  "latency_warn_ms": 250.0,
+  "latency_high_ms": 600.0,
+  "latency_ratio_warn": 2.0,
+  "latency_ratio_high": 3.0,
+  "latency_min_delta_ms": 100.0,
+  "baseline_min_samples": 3,
+  "new_cert_days_high": 3,
+  "new_cert_days_warn": 14,
+  "low_dns_ttl": 60,
+  "strong_strength_threshold": 0.9,
+  "strong_indicator_floor": 25,
+  "correlation_window_minutes": 15,
+  "alert_dedupe_minutes": 60
+}
